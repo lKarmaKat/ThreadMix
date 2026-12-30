@@ -1,0 +1,35 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bandeau de conversations</title>
+<style>body{margin:0;padding:20px;background:#0e0e10;color:#efeff1;font:13px/1.6 system-ui,sans-serif}button{background:transparent;color:#efeff1;border:1px solid #53535f;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}button[aria-pressed=true]{background:#35353b}h1{font-size:16px;margin:0 0 12px}.box{background:#18181b;border-radius:12px;padding:10px}.row{display:flex;gap:10px;align-items:flex-start;justify-content:center;max-width:760px}</style></head><body><h1>Bandeau de conversations</h1>
+<div class="row"><div class="box" style="width:340px"><div id="dots" style="margin-bottom:8px"></div><div id="chips" style="display:flex;flex-direction:column;gap:6px"></div><div id="chat" style="margin-top:10px;border-top:1px solid #35353b;padding-top:6px"></div></div></div>
+<script>
+var col=['#a970ff','#00c9a7','#ff8a3d','#ff5c93','#3ea6ff','#e8c21c'];
+var names=['Le boss','La meilleure arme','La musique','Pizza ananas','Le build','Le prochain stream'];
+var lines=[['ce boss est impossible','faut parer, pas rouler','change d\'arme','sa phase 2 est pire'],['la lance, sans débat','jamais, l\'arc','l\'épée reste forte'],['c\'est quoi la musique ?','la BO du jeu','merci !'],['ananas, oui ou non ?','non.','oui !'],['monte la dextérité','plutôt la force','ça dépend de l\'arme'],['stream demain ?','jeudi je crois','trop bien']];
+var solo=['GG','premier !','LUL','bonsoir le chat','clip ça','ahah'];
+var users=[['PixelMarmotte','#1e90ff'],['NoixDeCoco','#ff7f50'],['Zeph_','#00ff7f'],['LunaTik','#ff69b4'],['Grominet33','#daa520'],['kaoutchou','#9acd32'],['Ryzotto','#ff4500'],['miette_','#5f9ea0']];
+var order=[0,1,0,-1,2,1,0,3,-1,1,0,4,2,3,-1,0,1,4,3,0,-1,4,3,1,5,4,0,-1,3,0,4,5,1,0,-1,4,3,0,5,-1,4,1,0,-1];
+var seed=11;function r(n){seed=(seed*16807)%2147483647;return seed%n}
+var by=[[],[],[],[],[],[]],M=order.map(function(c,i){var u=users[r(users.length)],m={i:i,c:c,u:u,kids:0,p:null};if(c<0){m.t=solo[r(solo.length)];return m}var a=by[c];m.t=lines[c][a.length%lines[c].length];if(a.length){m.p=a[a.length-1];if(a.length>1&&r(100)<40)m.p=a[a.length-2-r(Math.min(3,a.length-1))]}a.push(m);return m});
+var chains=[];M.forEach(function(m){if(m.c<0)return;var p=m.p;if(p&&!p.kids){m.ch=p.ch;m.ch.n.push(m)}else{m.ch={s:p?p.i:m.i,n:[m]};chains.push(m.ch)}if(p)p.kids++});
+var busy=[];chains.forEach(function(h){var e=h.n[h.n.length-1].i,l=0;while(busy[l]!==undefined&&busy[l]>=h.s)l++;busy[l]=e;h.l=l});
+var sel=-1;
+function clock(i){return '11:'+(20+Math.floor(i/4))}
+function X(m){return 40+m.ch.l*14}function Y(m){return 8+m.i*12}
+function graph(el){var s='<svg width="'+(busy.length*14+36)+'" height="'+(M.length*12+8)+'" style="display:block">';
+for(var i=0;i<M.length;i+=8)s+='<text x="0" y="'+(12+i*12)+'" fill="#adadb8" font-size="10">'+clock(i)+'</text>';
+by.forEach(function(a,c){var d='';a.forEach(function(m){var p=m.p;if(!p)return;var x1=X(p),y1=Y(p),x2=X(m),y2=Y(m);d+=x1===x2?'M'+x1+' '+y1+'V'+y2:'M'+x1+' '+y1+'C'+x1+' '+(y1+12)+' '+x2+' '+y1+' '+x2+' '+(y1+12)+'V'+y2});
+s+='<g data-c="'+c+'" role="button" tabindex="0" aria-label="'+names[c]+'" style="cursor:pointer;opacity:'+(sel<0||sel===c?1:0.2)+'"><path d="'+d+'" fill="none" stroke="transparent" stroke-width="9"/><path d="'+d+'" fill="none" stroke="'+col[c]+'" stroke-width="'+(sel===c?3:1.5)+'"/>';
+a.forEach(function(m){s+='<circle cx="'+X(m)+'" cy="'+Y(m)+'" r="3.5" fill="'+col[c]+'"/>'});s+='</g>'});
+el.innerHTML=s+'</svg>';bind(el)}
+function row(m){var c=m.c,h='<div'+(c<0?'':' data-c="'+c+'" role="button" tabindex="0" style="cursor:pointer"')+'><div style="border-left:4px solid '+(c<0?'transparent':col[c])+';padding:3px 10px 3px 8px">';
+if(m.p)h+='<div style="color:#adadb8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">En réponse à @'+m.p.u[0]+' : '+m.p.t+'</div>';
+return h+'<span style="color:#adadb8;font-size:11px">'+clock(m.i)+'</span> <span style="color:'+m.u[1]+';font-weight:600">'+m.u[0]+'</span>: '+m.t+'</div></div>'}
+function bind(root){[].forEach.call(root.querySelectorAll('[data-c]'),function(e){function go(){var c=+e.getAttribute('data-c');sel=sel===c?-1:c;draw()}e.onclick=go;e.onkeydown=function(k){if(k.key==='Enter'||k.key===' '){k.preventDefault();go()}}})}
+function $(i){return document.getElementById(i)}
+function people(a){return new Set(a.map(function(m){return m.u[0]})).size}
+$('dots').innerHTML='<b>6 conversations</b> '+col.map(function(c){return '<span style="color:'+c+'">●</span>'}).join('');
+function draw(){var ids=[0,1,2,3,4,5].sort(function(a,b){return people(by[b])-people(by[a])||by[b].length-by[a].length});
+$('chips').innerHTML=ids.slice(0,3).map(function(c,k){return '<button data-c="'+c+'" aria-pressed="'+(sel===c)+'" style="display:flex;gap:8px;text-align:left;border-color:'+col[c]+(k?'':';padding:10px;font-size:15px')+'"><span style="color:'+col[c]+'">●</span><span style="flex:1">'+by[c][0].t+'</span><span style="color:#adadb8;font-size:11px">'+by[c].length+' msg · '+people(by[c])+' pers.</span></button>'}).join('');bind($('chips'));
+$('chat').innerHTML=(sel<0?M.slice(-6):by[sel]).map(row).join('');bind($('chat'))}
+draw();
+</script></body></html>

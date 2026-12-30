@@ -1,0 +1,74 @@
+# Spécifications
+
+Complète `CLAUDE.md`. Statuts : **[validé]**, **[proposé]** (à confirmer), **[à vérifier]**.
+
+## Conversations
+
+- Une conversation regroupe les messages qui ont la même racine de fil (`threadParentMsgId`), racine comprise. [proposé]
+- Dans le graphe, chaque réponse se rattache à son parent direct (`parentMsgId`). [validé]
+- Elle existe dès la première réponse. [validé]
+- Elle s'éteint après 5 min sans message : son point quitte le compteur, sa couleur redevient libre. Une nouvelle réponse la rallume. [proposé]
+
+## Compteur
+
+- En haut du chat : des points et le nombre de conversations actives, rien d'autre. Pas de cartes. [validé]
+- Clic sur un point : la conversation remplace le chat. Un bouton ramène au direct. [validé]
+- 8 points au maximum, les plus intéressantes d'abord (participants, activité récente, longueur). Le nombre compte toutes les conversations. [proposé]
+
+## Volet graphe
+
+- Ouvert et fermé par un bouton, fermé par défaut. [validé]
+- Ne recouvre pas la vidéo : la colonne du chat s'élargit, la vidéo rétrécit. La fermeture rétablit la largeur d'origine. [validé]
+- La liste des messages garde sa largeur habituelle. [proposé]
+- Fonctionne avec le chat à droite (Twitch) comme à gauche (BetterTTV). La position est détectée à l'écran : si le centre de la colonne du chat dépasse la moitié de la largeur de la fenêtre, le chat est à droite, sinon à gauche. Elle est revérifiée au redimensionnement et à la réouverture du chat. [validé]
+- Fenêtre trop étroite pour garder une vidéo d'au moins 640 px : le graphe remplace temporairement la liste des messages. [proposé]
+
+## Messages supprimés
+
+Principe : **l'extension ne montre jamais plus que le chat.** [proposé]
+
+| Situation | Dans la conversation | Dans le graphe |
+|---|---|---|
+| Le chat garde le texte (BetterTTV) | Texte atténué, marqué « supprimé » | Point atténué |
+| Le chat masque le texte | « Message supprimé » | Point atténué |
+| Le parent est supprimé | Les réponses restent, rattachées à lui | Liens conservés |
+| Exclusion ou bannissement | Même traitement pour chaque message concerné | Idem |
+| Chat vidé (`/clear`), sans BetterTTV | Conversations effacées | Graphe vidé |
+
+Détection [à vérifier sur une vraie suppression] :
+- Avec BetterTTV : classe `bttv-chat-line-deleted` sur la ligne. BetterTTV bloque le traitement de Twitch, qui ne marque donc pas forcément le message.
+- Sans BetterTTV : champs `deleted`, `banned` et `reply.parentDeleted` des données React.
+
+## Cas limites [proposé]
+
+- **Parent jamais vu** (envoyé avant l'arrivée) : la réponse fournit son auteur et son texte. Pour une racine plus ancienne, seul l'auteur est connu : afficher « message antérieur ».
+- **Messages sortis du chat** (Twitch n'en garde qu'environ 150) : l'extension les conserve en mémoire tant que la conversation est active.
+- **Changement de chaîne :** tout est effacé.
+- **Chat rétracté :** la collecte continue. À la réouverture, les traits sont reposés.
+- **Défilement vers le haut** (chat en pause) : [à vérifier].
+
+## Résultats de l'essai du 30/12/2026
+
+Chrome, avec BetterTTV, chat placé à gauche, chaînes `summit1g` et `stableronaldo`.
+
+**Constaté**
+- Le DOM n'expose pas l'identifiant des messages dans ses attributs.
+- Les données React de chaque ligne (`__reactFiber$…`, propriété `message`) donnent l'identifiant, l'auteur et le lien de réponse (parent et racine).
+- Twitch précharge un historique (`isHistorical`), 50 messages sur la première chaîne.
+- La connexion IRC anonyme fonctionne. Tous les messages IRC reçus ont été retrouvés dans le chat sur `stableronaldo` (34 sur 34), 15 sur 16 sur `summit1g`. Elle n'est pas documentée par Twitch.
+- Chat élargi de 340 à 600 px en CSS : la vidéo rétrécit d'autant.
+- Chat rétracté : nouveaux messages toujours présents, lignes recréées à la réouverture.
+
+**Extension réelle, Chromium de Playwright, sans compte ni BetterTTV, chat à droite, thème clair**
+- Sur `stableronaldo` et `caedrel`, toutes les réponses présentes avaient leur trait (7 sur 7 et 1 sur 1).
+
+**Non testé**
+- Aucune suppression de message observée (aucun `CLEARMSG` pendant l'écoute).
+- Firefox, 7TV, FrankerFaceZ, mode théâtre.
+
+## Conséquence technique [proposé]
+
+Lire les données React plutôt que de passer par IRC : identifiants, réponses et historique sans connexion supplémentaire.
+
+- Le script doit tourner dans le contexte de la page (`world: 'MAIN'`).
+- Risque : une mise à jour de Twitch peut casser cette lecture. Isoler ce code dans un seul module, avec IRC comme solution de repli.

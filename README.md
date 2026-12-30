@@ -1,0 +1,40 @@
+# Twitch Threadline
+
+Extension Chrome et Firefox pour suivre les conversations (fils de réponses) d'un chat Twitch, hors plein écran.
+
+> Nom provisoire.
+
+## Ce qu'elle fera
+
+- Un trait de couleur par conversation dans le chat Twitch habituel, resté chronologique.
+- Un compteur de conversations actives : des points et leur nombre.
+- Un volet graphe, façon client Git, qui montre comment les conversations s'entremêlent.
+- Un clic sur une ligne ou un message affiche la conversation entière.
+
+## État
+
+Première étape codée : les traits de couleur dans le chat. Le compteur, le volet graphe et la vue d'une conversation restent à faire.
+
+## Développement
+
+| Commande | Effet |
+|---|---|
+| `npm install` | Installe les dépendances |
+| `npm run build` | Construit l'extension Chrome dans `.output/chrome-mv3` |
+| `npm run build:firefox` | Construit l'extension Firefox dans `.output/firefox-mv3` |
+| `npm run check` | Vérifie les types |
+| `npm test` | Tests unitaires |
+| `npm run test:e2e` | Tests de bout en bout (`npx playwright install chromium` au préalable) |
+
+Essayer dans le navigateur :
+- **Chrome :** `chrome://extensions`, activer le mode développeur, « Charger l'extension non empaquetée », choisir `.output/chrome-mv3`.
+- **Firefox :** `about:debugging`, « Ce Firefox », « Charger un module complémentaire temporaire », choisir `.output/firefox-mv3/manifest.json`.
+
+## Contenu
+
+| Fichier | Rôle |
+|---|---|
+| `CLAUDE.md` | Exigences, stack et points ouverts |
+| `docs/SPECS.md` | Comportements détaillés et résultats des essais |
+| `docs/maquettes/` | Maquettes HTML autonomes (à ouvrir dans un navigateur) |
+| `docs/maquettes/captures/` | Captures des maquettes |
