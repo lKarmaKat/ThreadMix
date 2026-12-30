@@ -7,7 +7,14 @@ Complète `CLAUDE.md`. Statuts : **[validé]**, **[proposé]** (à confirmer), *
 - Une conversation regroupe les messages qui ont la même racine de fil (`threadParentMsgId`), racine comprise. [proposé]
 - Dans le graphe, chaque réponse se rattache à son parent direct (`parentMsgId`). [validé]
 - Elle existe dès la première réponse. [validé]
-- Elle s'éteint après 5 min sans message : son point quitte le compteur, sa couleur redevient libre. Une nouvelle réponse la rallume. [proposé]
+- Elle s'éteint après 5 min sans message, et seulement quand plus aucun de ses messages n'est dans le chat : un message coloré a toujours son point (ou compte dans le total). Son point quitte alors le compteur et sa couleur redevient libre. Une nouvelle réponse la rallume. [proposé]
+
+## Mentions
+
+- Un `@pseudo` tapé à la main rejoint la conversation où la personne citée a écrit depuis moins de 5 min, la plus récente s'il y en a plusieurs. [validé]
+- Une mention ne crée jamais de conversation. [validé]
+- La vue d'une conversation l'indique « Mention de @… », pour la distinguer d'une réponse. [proposé]
+- Une réponse Twitch faite à une mention reste dans la même conversation. [proposé]
 
 ## Compteur
 
@@ -64,6 +71,12 @@ Chrome, avec BetterTTV, chat placé à gauche, chaînes `summit1g` et `stableron
 
 **Vérifié par l'utilisateur**
 - Une réponse à son propre message colore bien les deux.
+
+**Compteur et vue d'une conversation** (vrai stream, Chromium de Playwright, thème sombre) : affichage et ouverture corrects.
+
+**Limites actuelles**
+- Dans la vue d'une conversation, les emotes apparaissent sous leur nom.
+- Sans BetterTTV, un `/clear` ne vide pas encore les conversations.
 
 **Non testé**
 - Aucune suppression de message observée (aucun `CLEARMSG` pendant l'écoute).

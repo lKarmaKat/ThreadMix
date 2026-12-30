@@ -2,16 +2,21 @@
 <html lang="fr">
 <head><meta charset="utf-8"><title>Faux chat</title></head>
 <body>
-<div id="chat"></div>
+<div class="chat-room__content">
+  <div class="chat-list--default" style="position: relative; height: 400px"><div id="chat"></div></div>
+</div>
 <script>
   // Imite ce que l'extension lit : une ligne dont la « fibre » React porte le message.
-  window.addLine = (id, parentId, rootId) => {
+  window.addLine = (id, parentId, rootId, text) => {
     const line = document.createElement('div');
     line.className = 'chat-line__message';
     line.id = id;
     line.textContent = id;
-    const reply = parentId ? { parentMsgId: parentId, threadParentMsgId: rootId } : undefined;
-    line.__reactFiber$test = { memoizedProps: {}, return: { memoizedProps: { message: { id, timestamp: Date.now(), reply } } } };
+    const reply = parentId
+      ? { parentMsgId: parentId, threadParentMsgId: rootId, parentDisplayName: 'auteur_' + parentId, parentMessageBody: 'texte ' + parentId }
+      : undefined;
+    const message = { id, timestamp: Date.now(), reply, messageBody: text ?? 'texte ' + id, user: { userDisplayName: 'auteur_' + id } };
+    line.__reactFiber$test = { memoizedProps: {}, return: { memoizedProps: { message } } };
     document.getElementById('chat').append(line);
   };
 </script>

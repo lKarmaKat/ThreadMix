@@ -1,7 +1,12 @@
 import { ConversationStore } from '../src/core/conversations';
 import { channelFromPath } from '../src/twitch/channel';
 import { LINE_SELECTOR, readMessage } from '../src/twitch/reactSource';
+import { createChatUi } from '../src/ui/chatUi';
+import { onColoredLineClick } from '../src/ui/lineClick';
 import { installStripStyle, setStrip } from '../src/ui/strips';
+import { view } from '../src/ui/view.svelte';
+
+const MAX_DOTS = 8;
 
 export default defineContentScript({
   matches: ['*://www.twitch.tv/*'],
@@ -11,9 +16,39 @@ export default defineContentScript({
     const store = new ConversationStore();
     let channel = channelFromPath(location.pathname);
     let scheduled = false;
+    let openId: string | null = null;
     let lastIds: string[] = [];
     // Messages de la chaîne précédente, parfois encore affichés juste après le changement.
     let stale = new Set<string>();
+
+    const refreshView = () => {
+      const active = store.active(Date.now());
+      view.total = active.length;
+      view.dots = active.slice(0, MAX_DOTS).map(({ id, color, count, participants }) => ({
+        id,
+        color,
+        label: `Conversation : ${count} messages, ${participants} personnes`,
+      }));
+      if (openId === null) {
+        view.open = null;
+        return;
+      }
+      // Une conversation ouverte reste lisible même éteinte.
+      const messages = store.messagesOf(openId).map((message) => ({ ...message }));
+      const color = store.colorOf(openId) ?? view.open?.color ?? 'gray';
+      view.open = { id: openId, color, messages };
+    };
+
+    const ui = createChatUi({
+      select: (id) => {
+        openId = id;
+        refreshView();
+      },
+      close: () => {
+        openId = null;
+        refreshView();
+      },
+    });
 
     const update = () => {
       scheduled = false;
@@ -21,15 +56,14 @@ export default defineContentScript({
       if (current !== channel) {
         channel = current;
         store.clear();
+        openId = null;
         stale = new Set(lastIds);
       }
 
-      const lines = [...document.querySelectorAll<HTMLElement>(LINE_SELECTOR)].map(
-        (line) => {
-          const message = readMessage(line);
-          return { line, message: message && !stale.has(message.id) ? message : null };
-        },
-      );
+      const lines = [...document.querySelectorAll<HTMLElement>(LINE_SELECTOR)].map((line) => {
+        const message = readMessage(line);
+        return { line, message: message && !stale.has(message.id) ? message : null };
+      });
       const messages = lines.flatMap(({ message }) => (message ? [message] : []));
       lastIds = messages.map((message) => message.id);
       // Deux passes : un message d'origine se colore dès que sa première réponse est là.
@@ -37,6 +71,8 @@ export default defineContentScript({
       for (const { line, message } of lines) {
         setStrip(line, message ? store.colorOf(message.id) : null);
       }
+      ui.attach();
+      refreshView();
     };
 
     // setTimeout plutôt que requestAnimationFrame, qui s'arrête dans un onglet en arrière-plan.
@@ -47,7 +83,16 @@ export default defineContentScript({
     };
 
     installStripStyle();
+    onColoredLineClick((line) => {
+      const message = readMessage(line);
+      const id = message && store.conversationOf(message.id);
+      if (!id) return;
+      openId = id;
+      refreshView();
+    });
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    // Pour l'extinction, et les suppressions qui ne changent qu'une classe.
+    setInterval(schedule, 2000);
     schedule();
   },
 });

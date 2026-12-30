@@ -13,7 +13,7 @@ Extension Chrome et Firefox pour suivre les conversations (fils de réponses) d'
 
 ## État
 
-Première étape codée : les traits de couleur dans le chat. Le compteur, le volet graphe et la vue d'une conversation restent à faire.
+Codés : les traits de couleur, le compteur et la vue d'une conversation. Le volet graphe reste à faire.
 
 ## Développement
 

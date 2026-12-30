@@ -4,7 +4,7 @@ const PROPERTY = '--threadline-color';
 export function installStripStyle(): void {
   const style = document.createElement('style');
   style.textContent = `
-    [${ATTRIBUTE}] { position: relative; }
+    [${ATTRIBUTE}] { position: relative; cursor: pointer; }
     [${ATTRIBUTE}]::before {
       content: '';
       position: absolute;
