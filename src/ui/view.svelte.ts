@@ -1,3 +1,4 @@
+import type { GraphLayout } from '../core/graphLayout';
 import type { ChatMessage } from '../core/types';
 
 export interface Dot {
@@ -8,6 +9,8 @@ export interface Dot {
 
 export const view = $state({
   total: 0,
+  graphOpen: false,
+  graph: null as GraphLayout | null,
   dots: [] as Dot[],
   open: null as { id: string; color: string; messages: ChatMessage[] } | null,
 });

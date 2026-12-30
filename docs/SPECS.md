@@ -22,13 +22,23 @@ Complète `CLAUDE.md`. Statuts : **[validé]**, **[proposé]** (à confirmer), *
 - Clic sur un point : la conversation remplace le chat. Un bouton ramène au direct. [validé]
 - 8 points au maximum, les plus intéressantes d'abord (participants, activité récente, longueur). Le nombre compte toutes les conversations. [proposé]
 
+## Sélection
+
+- Un clic sur un point ou une ligne du graphe sélectionne la conversation ; un second clic sur la même la désélectionne et montre de nouveau tous les messages. [validé]
+
 ## Volet graphe
 
 - Ouvert et fermé par un bouton, fermé par défaut. [validé]
 - Ne recouvre pas la vidéo : la colonne du chat s'élargit, la vidéo rétrécit. La fermeture rétablit la largeur d'origine. [validé]
-- La liste des messages garde sa largeur habituelle. [proposé]
+- La largeur suit le nombre de colonnes du graphe, de 120 à 240 px. Elle ne diminue pas tant que le volet est ouvert. [proposé]
+- Un bandeau « Close graph ✕ » en haut du volet le ferme. [validé]
+- Le volet se déploie sans déplacer ni comprimer les messages. [validé]
 - Fonctionne avec le chat à droite (Twitch) comme à gauche (BetterTTV). La position est détectée à l'écran : si le centre de la colonne du chat dépasse la moitié de la largeur de la fenêtre, le chat est à droite, sinon à gauche. Elle est revérifiée au redimensionnement et à la réouverture du chat. [validé]
 - Fenêtre trop étroite pour garder une vidéo d'au moins 640 px : le graphe remplace temporairement la liste des messages. [proposé]
+
+- Une ligne par message, du plus ancien en haut au plus récent en bas ; l'heure est notée à chaque nouvelle minute. [proposé]
+- La première réponse à un message prolonge sa ligne, chaque réponse suivante ouvre une branche, comme dans les maquettes. [validé]
+- Une conversation éteinte depuis 30 min est oubliée. [proposé]
 
 ## Messages supprimés
 
@@ -74,7 +84,10 @@ Chrome, avec BetterTTV, chat placé à gauche, chaînes `summit1g` et `stableron
 
 **Compteur et vue d'une conversation** (vrai stream, Chromium de Playwright, thème sombre) : affichage et ouverture corrects.
 
+**Volet graphe** (mêmes conditions, chat à droite) : vidéo de 1020 à 780 px, rétablie à la fermeture, repli et réouverture du chat corrects.
+
 **Limites actuelles**
+- Un message supprimé après être sorti du chat reste lisible dans la vue d'une conversation.
 - Dans la vue d'une conversation, les emotes apparaissent sous leur nom.
 - Sans BetterTTV, un `/clear` ne vide pas encore les conversations.
 

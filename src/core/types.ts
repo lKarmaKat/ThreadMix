@@ -10,6 +10,8 @@ export interface ChatMessage {
   authorColor?: string;
   /** `null` quand le message n'a jamais été vu. */
   text: string | null;
+  /** Reconstitué à partir d'une réponse : son heure est inconnue. */
+  unseen?: boolean;
   visibility: Visibility;
   /** Rattachement déduit d'un « @pseudo » tapé à la main, posé par le regroupement. */
   mention?: { parentId: string; parentAuthor: string };

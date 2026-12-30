@@ -1,4 +1,5 @@
 import { ConversationStore } from '../src/core/conversations';
+import { layoutGraph } from '../src/core/graphLayout';
 import { channelFromPath } from '../src/twitch/channel';
 import { LINE_SELECTOR, readMessage } from '../src/twitch/reactSource';
 import { createChatUi } from '../src/ui/chatUi';
@@ -29,6 +30,8 @@ export default defineContentScript({
         color,
         label: `Conversation : ${count} messages, ${participants} personnes`,
       }));
+      // Calculé aussi volet fermé tant qu'il n'y a rien à compter, pour garder le bouton.
+      view.graph = view.graphOpen || active.length === 0 ? layoutGraph(store.graph()) : null;
       if (openId === null) {
         view.open = null;
         return;
@@ -40,13 +43,19 @@ export default defineContentScript({
     };
 
     const ui = createChatUi({
+      // Recliquer sur la conversation sélectionnée ramène au direct.
       select: (id) => {
-        openId = id;
+        openId = openId === id ? null : id;
         refreshView();
       },
       close: () => {
         openId = null;
         refreshView();
+      },
+      toggleGraph: () => {
+        view.graphOpen = !view.graphOpen;
+        refreshView();
+        ui.attach();
       },
     });
 
@@ -93,6 +102,12 @@ export default defineContentScript({
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     // Pour l'extinction, et les suppressions qui ne changent qu'une classe.
     setInterval(schedule, 2000);
+    // `isTrusted` écarte l'évènement que l'extension émet elle-même en élargissant la colonne.
+    window.addEventListener('resize', (event) => {
+      if (!event.isTrusted) return;
+      ui.remeasure();
+      schedule();
+    });
     schedule();
   },
 });

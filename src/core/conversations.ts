@@ -1,3 +1,4 @@
+import type { GraphConversation } from './graphLayout';
 import type { ChatMessage, Visibility } from './types';
 
 export const COLORS = [
@@ -12,6 +13,8 @@ export const COLORS = [
 export const IDLE_MS = 5 * 60_000;
 /** Messages récents gardés pour retrouver l'origine d'une conversation qui démarre. */
 const RECENT_LIMIT = 1000;
+/** Au-delà, une conversation éteinte est oubliée. */
+export const FORGET_MS = 30 * 60_000;
 
 const SEVERITY: Record<Visibility, number> = { visible: 0, dimmed: 1, hidden: 2 };
 
@@ -41,6 +44,8 @@ export class ConversationStore {
   private recent = new Map<string, ChatMessage>();
   /** Messages présents dans le chat au dernier balayage. */
   private displayed = new Set<string>();
+  /** Messages déjà examinés : une mention ne se rattache pas après coup. */
+  private examined = new WeakSet<ChatMessage>();
   /**
    * Écart entre l'horloge locale et les horodatages Twitch, estimé sur le message le plus frais.
    * Sans lui, un PC déréglé fausserait l'extinction des conversations.
@@ -55,6 +60,7 @@ export class ConversationStore {
       this.remember(message);
     }
     for (const message of messages) this.add(message, now);
+    this.forget(now - this.clockOffset);
   }
 
   add(message: ChatMessage, localNow: number): void {
@@ -62,7 +68,8 @@ export class ConversationStore {
     const known = this.remember(message);
     const { reply } = message;
     if (!reply) {
-      this.addMention(known, localNow - this.clockOffset);
+      if (!this.examined.has(known)) this.addMention(known, localNow - this.clockOffset);
+      this.examined.add(known);
       return;
     }
     if (reply.parentDeleted) this.restrict(reply.parentId, 'hidden');
@@ -84,6 +91,7 @@ export class ConversationStore {
     this.attach(target, reply.rootId, () => ({
       id: reply.rootId,
       timestamp: message.timestamp - 2,
+      unseen: true,
       author: reply.rootAuthor,
       text: reply.parentId === reply.rootId ? reply.parentText : null,
       visibility: reply.parentId === reply.rootId && reply.parentDeleted ? 'hidden' : 'visible',
@@ -92,6 +100,7 @@ export class ConversationStore {
       this.attach(target, reply.parentId, () => ({
         id: reply.parentId,
         timestamp: message.timestamp - 1,
+        unseen: true,
         author: reply.parentAuthor,
         text: reply.parentText,
         visibility: reply.parentDeleted ? 'hidden' : 'visible',
@@ -115,7 +124,9 @@ export class ConversationStore {
 
     let best: { conversation: Conversation; parent: ChatMessage } | undefined;
     for (const conversation of this.conversations.values()) {
+      if (message.timestamp - conversation.lastActivity > IDLE_MS) continue;
       for (const parent of conversation.messages.values()) {
+        if (parent.unseen) continue;
         const age = message.timestamp - parent.timestamp;
         const cited = [parent.author, parent.authorLogin].some(
           (name) => name && names.has(name.toLowerCase()),
@@ -175,6 +186,27 @@ export class ConversationStore {
       );
   }
 
+  /** Les conversations qui ont une couleur, pour le graphe. */
+  graph(): GraphConversation[] {
+    return [...this.conversations.values()]
+      .filter((c) => c.color !== null)
+      .map((c) => ({
+        id: c.id,
+        color: c.color!,
+        messages: this.messagesOf(c.id).map((m) => {
+          const parent = m.mention?.parentId ?? m.reply?.parentId;
+          return {
+            id: m.id,
+            timestamp: m.timestamp,
+            // Parent inconnu : rattacher à l'origine de la conversation.
+            parentId: m.id === c.id ? undefined : parent && c.messages.has(parent) ? parent : c.id,
+            faded: m.visibility !== 'visible',
+            unseen: m.unseen === true,
+          };
+        }),
+      }));
+  }
+
   clear(): void {
     this.conversations.clear();
     this.roots.clear();
@@ -217,6 +249,14 @@ export class ConversationStore {
     this.roots.set(id, conversation.id);
     if (!conversation.messages.has(id)) {
       conversation.messages.set(id, this.recent.get(id) ?? placeholder());
+    }
+  }
+
+  private forget(now: number): void {
+    for (const conversation of this.conversations.values()) {
+      if (now - conversation.lastActivity <= FORGET_MS || !this.isIdle(conversation, now)) continue;
+      for (const id of conversation.messages.keys()) this.roots.delete(id);
+      this.conversations.delete(conversation.id);
     }
   }
 

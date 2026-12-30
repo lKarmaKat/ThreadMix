@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLORS, ConversationStore, IDLE_MS } from '../../src/core/conversations';
+import { COLORS, ConversationStore, FORGET_MS, IDLE_MS } from '../../src/core/conversations';
 import type { ChatMessage } from '../../src/core/types';
 
 const NOW = 1_000_000_000;
@@ -137,6 +137,7 @@ describe('ConversationStore', () => {
 
   it('rattache une mention à la conversation de la personne citée', () => {
     const store = new ConversationStore();
+    store.add(message('a', NOW - 10), NOW);
     store.add(reply('b', 'a'), NOW);
     store.add(message('m', NOW + 10, { text: '@A moi perso' }), NOW + 10);
     expect(store.colorOf('m')).toBe(store.colorOf('a'));
@@ -161,5 +162,22 @@ describe('ConversationStore', () => {
     store.add(message('m2', late, { text: '@a tu es là ?' }), late);
     expect(store.colorOf('m1')).toBeNull();
     expect(store.colorOf('m2')).toBeNull();
+  });
+
+  it('ne rattache pas une mention après coup', () => {
+    const store = new ConversationStore();
+    const mention = message('m', NOW + 10, { text: '@a salut' });
+    store.addAll([message('a'), mention], NOW + 10);
+    store.addAll([message('a'), mention, reply('b', 'a', NOW + 20)], NOW + 20);
+    expect(store.colorOf('m')).toBeNull();
+  });
+
+  it('oublie les conversations éteintes depuis longtemps', () => {
+    const store = new ConversationStore();
+    store.addAll([reply('b', 'a')], NOW);
+    const later = NOW + FORGET_MS + 1;
+    store.addAll([message('x', later)], later);
+    expect(store.graph()).toEqual([]);
+    expect(store.conversationOf('b')).toBeNull();
   });
 });

@@ -44,3 +44,43 @@ test('une mention tapée à la main rejoint la conversation', async ({ page, add
   await expect(page.locator('article')).toHaveCount(3);
   await expect(page.locator('article').last()).toContainText('Mention de @auteur_a');
 });
+
+test('le bouton ouvre le graphe, et une ligne ouvre sa conversation', async ({ page, add }) => {
+  await add('a');
+  await add('b', 'a');
+  await add('d', 'c');
+  const graph = page.locator('[data-threadline-ui="graph"]');
+  await expect(graph.locator('svg')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Graphe' }).click();
+  await expect(graph.locator('circle')).toHaveCount(4);
+  await expect(graph).not.toContainText('texte');
+
+  await graph.locator('g[data-conversation="a"] circle').first().click();
+  await expect(page.locator('article')).toHaveCount(2);
+
+  await page.getByRole('button', { name: 'Close graph' }).click();
+  await expect(graph).toBeHidden();
+});
+
+test('un second clic sur la même conversation la désélectionne', async ({ page, add }) => {
+  await add('a');
+  await add('b', 'a');
+  await add('d', 'c');
+  await page.getByRole('button', { name: 'Graphe' }).click();
+  const line = (id: string) => page.locator(`g[data-conversation="${id}"] circle`).first();
+
+  await line('a').click();
+  await expect(page.locator('article')).toContainText(['texte a', 'texte b']);
+  // Une autre conversation remplace la sélection au lieu de la fermer.
+  await line('c').click();
+  await expect(page.locator('article')).toContainText(['texte c', 'texte d']);
+  await line('c').click();
+  await expect(page.locator('article')).toHaveCount(0);
+
+  const dot = page.getByRole('button', { name: /Conversation :/ }).first();
+  await dot.click();
+  await expect(page.locator('article')).toHaveCount(2);
+  await dot.click();
+  await expect(page.locator('article')).toHaveCount(0);
+});

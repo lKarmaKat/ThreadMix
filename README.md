@@ -13,7 +13,7 @@ Extension Chrome et Firefox pour suivre les conversations (fils de réponses) d'
 
 ## État
 
-Codés : les traits de couleur, le compteur et la vue d'une conversation. Le volet graphe reste à faire.
+Codés : les traits de couleur, le compteur, la vue d'une conversation et le volet graphe.
 
 ## Développement
 
@@ -24,6 +24,7 @@ Codés : les traits de couleur, le compteur et la vue d'une conversation. Le vol
 | `npm run build:firefox` | Construit l'extension Firefox dans `.output/firefox-mv3` |
 | `npm run check` | Vérifie les types |
 | `npm test` | Tests unitaires |
+| `npm run demo` | Ouvre une fausse page Twitch avec des conversations entrelacées |
 | `npm run test:e2e` | Tests de bout en bout (`npx playwright install chromium` au préalable) |
 
 Essayer dans le navigateur :

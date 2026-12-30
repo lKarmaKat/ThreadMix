@@ -1,10 +1,10 @@
 <script lang="ts">
   import { view } from './view.svelte';
 
-  let { select }: { select: (id: string) => void } = $props();
+  let { select, toggleGraph }: { select: (id: string) => void; toggleGraph: () => void } = $props();
 </script>
 
-{#if view.total > 0}
+{#if view.total > 0 || view.graphOpen || view.graph?.rows}
   <div class="bar">
     {#each view.dots as dot (dot.id)}
       <button
@@ -17,6 +17,7 @@
       ></button>
     {/each}
     <span class="total">{view.total} conversation{view.total > 1 ? 's' : ''}</span>
+    <button type="button" class="toggle" aria-pressed={view.graphOpen} onclick={toggleGraph}>Graphe</button>
   </div>
 {/if}
 
@@ -24,12 +25,11 @@
   .bar {
     display: flex;
     align-items: center;
-    gap: 2px;
     padding: 6px 12px;
     border-bottom: 1px solid var(--color-border-base, rgba(128, 128, 128, 0.3));
   }
   .dot {
-    width: 18px;
+    width: 15px;
     height: 18px;
     padding: 0;
     border: 0;
@@ -50,8 +50,22 @@
     width: 14px;
     height: 14px;
   }
+  .toggle {
+    margin-left: auto;
+    padding: 2px 10px;
+    border: 1px solid var(--color-border-base, rgba(128, 128, 128, 0.5));
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .toggle[aria-pressed='true'] {
+    background: var(--color-background-interable-selected, rgba(128, 128, 128, 0.25));
+  }
   .total {
-    margin-left: 8px;
+    margin: 0 8px;
+    white-space: nowrap;
     color: var(--color-text-alt-2, gray);
   }
 </style>

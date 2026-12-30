@@ -55,7 +55,7 @@
           {:else if message.mention}
             <div class="context">Mention de @{message.mention.parentAuthor}</div>
           {/if}
-          <span class="time">{time(message)}</span>
+          {#if !message.unseen}<span class="time">{time(message)}</span>{/if}
           <strong style:color={message.authorColor}>{message.author}</strong>:
           {#if message.visibility === 'hidden'}
             <em>Message supprimé</em>
