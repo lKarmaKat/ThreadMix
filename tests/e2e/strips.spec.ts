@@ -34,6 +34,9 @@ const color = (id: string) =>
 test('une conversation se colore à la première réponse', async () => {
   await add('a');
   await add('seul');
+  // Une conversation témoin prouve qu'un balayage a eu lieu.
+  await add('t2', 't1');
+  await expect.poll(() => color('t2')).not.toBeNull();
   expect(await color('a')).toBeNull();
 
   await add('b', 'a');
@@ -57,4 +60,15 @@ test('les traits reviennent quand les lignes sont recréées', async () => {
   await page.evaluate(() => document.getElementById('chat')!.replaceChildren());
   await add('b', 'a');
   await expect.poll(() => color('b')).toBe(before);
+});
+
+test("le changement de chaîne oublie les conversations de l'ancienne", async () => {
+  await add('b', 'a');
+  await expect.poll(() => color('b')).not.toBeNull();
+
+  // L'adresse change alors que l'ancien chat est encore affiché.
+  await page.evaluate(() => history.pushState({}, '', '/autre'));
+  await add('d', 'c');
+  await expect.poll(() => color('d')).not.toBeNull();
+  expect(await color('b')).toBeNull();
 });

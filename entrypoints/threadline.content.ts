@@ -11,6 +11,9 @@ export default defineContentScript({
     const store = new ConversationStore();
     let channel = channelFromPath(location.pathname);
     let scheduled = false;
+    let lastIds: string[] = [];
+    // Messages de la chaîne précédente, parfois encore affichés juste après le changement.
+    let stale = new Set<string>();
 
     const update = () => {
       scheduled = false;
@@ -18,14 +21,19 @@ export default defineContentScript({
       if (current !== channel) {
         channel = current;
         store.clear();
+        stale = new Set(lastIds);
       }
 
       const lines = [...document.querySelectorAll<HTMLElement>(LINE_SELECTOR)].map(
-        (line) => ({ line, message: readMessage(line) }),
+        (line) => {
+          const message = readMessage(line);
+          return { line, message: message && !stale.has(message.id) ? message : null };
+        },
       );
+      const messages = lines.flatMap(({ message }) => (message ? [message] : []));
+      lastIds = messages.map((message) => message.id);
       // Deux passes : un message d'origine se colore dès que sa première réponse est là.
-      const now = Date.now();
-      for (const { message } of lines) if (message) store.add(message, now);
+      store.addAll(messages, Date.now());
       for (const { line, message } of lines) {
         setStrip(line, message ? store.colorOf(message.id) : null);
       }

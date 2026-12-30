@@ -56,4 +56,22 @@ describe('ConversationStore', () => {
     store.add(reply('old', 'oldRoot', NOW - IDLE_MS - 1), NOW);
     expect(store.colorOf('old')).toBeNull();
   });
+
+  it("éteint selon l'heure de Twitch même si le PC avance", () => {
+    const store = new ConversationStore();
+    const local = NOW + 2 * IDLE_MS;
+    store.addAll(COLORS.map((_, i) => reply(`r${i}`, `root${i}`)), local);
+    store.add(reply('new', 'newRoot'), local);
+    expect(store.colorOf('new')).not.toBeNull();
+  });
+
+  it('ne recycle pas une couleur partagée avec une conversation active', () => {
+    const store = new ConversationStore();
+    COLORS.forEach((_, i) => store.add(reply(`r${i}`, `root${i}`, NOW + i), NOW + i));
+    store.add(reply('shared', 'sharedRoot', NOW + 100), NOW + 100);
+    const later = NOW + IDLE_MS + 50;
+    store.add(reply('new', 'newRoot', later), later);
+    expect(store.colorOf('shared')).toBe(COLORS[0]);
+    expect(store.colorOf('new')).toBe(COLORS[1]);
+  });
 });

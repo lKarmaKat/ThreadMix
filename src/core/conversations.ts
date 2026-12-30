@@ -21,8 +21,21 @@ export class ConversationStore {
   private conversations = new Map<string, Conversation>();
   /** Identifiant d'un message vers la racine de sa conversation. */
   private roots = new Map<string, string>();
+  /**
+   * Écart entre l'horloge locale et les horodatages Twitch, estimé sur le message le plus frais.
+   * Sans lui, un PC déréglé fausserait l'extinction des conversations.
+   */
+  private clockOffset = Infinity;
 
-  add(message: ChatMessage, now: number): void {
+  addAll(messages: ChatMessage[], now: number): void {
+    // L'écart d'abord : le premier lot commence par les messages les plus anciens.
+    for (const message of messages) this.syncClock(message, now);
+    for (const message of messages) this.add(message, now);
+  }
+
+  add(message: ChatMessage, localNow: number): void {
+    this.syncClock(message, localNow);
+    const now = localNow - this.clockOffset;
     const { reply } = message;
     if (!reply || this.roots.has(message.id)) return;
 
@@ -52,22 +65,28 @@ export class ConversationStore {
     this.roots.clear();
   }
 
+  private syncClock(message: ChatMessage, now: number): void {
+    this.clockOffset = Math.min(this.clockOffset, now - message.timestamp);
+  }
+
   private pickColor(now: number, active: boolean): string | null {
     const owned = [...this.conversations.values()].filter((c) => c.color !== null);
     const free = COLORS.find((color) => !owned.some((c) => c.color === color));
     if (free) return free;
     if (!active) return null;
 
-    const oldest = owned.sort((a, b) => a.lastActivity - b.lastActivity);
-    const idle = oldest.find((c) => isIdle(c, now));
-    if (idle) {
-      const { color } = idle;
-      idle.color = null;
-      return color;
+    // Recycler seulement une couleur dont tous les porteurs sont éteints, la plus ancienne d'abord.
+    const holders = (color: string) => owned.filter((c) => c.color === color);
+    const lastUse = (color: string) => Math.max(...holders(color).map((c) => c.lastActivity));
+    const recyclable = COLORS.filter((color) => holders(color).every((c) => isIdle(c, now))).sort(
+      (a, b) => lastUse(a) - lastUse(b),
+    )[0];
+    if (recyclable) {
+      for (const c of holders(recyclable)) c.color = null;
+      return recyclable;
     }
     // Toutes les couleurs sont prises par des conversations actives : partager la moins utilisée.
-    const uses = (color: string) => owned.filter((c) => c.color === color).length;
-    return [...COLORS].sort((a, b) => uses(a) - uses(b))[0]!;
+    return [...COLORS].sort((a, b) => holders(a).length - holders(b).length)[0]!;
   }
 }
 

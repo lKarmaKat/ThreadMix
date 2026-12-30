@@ -62,6 +62,9 @@ Chrome, avec BetterTTV, chat placé à gauche, chaînes `summit1g` et `stableron
 **Extension réelle, Chromium de Playwright, sans compte ni BetterTTV, chat à droite, thème clair**
 - Sur `stableronaldo` et `caedrel`, toutes les réponses présentes avaient leur trait (7 sur 7 et 1 sur 1).
 
+**Vérifié par l'utilisateur**
+- Une réponse à son propre message colore bien les deux.
+
 **Non testé**
 - Aucune suppression de message observée (aucun `CLEARMSG` pendant l'écoute).
 - Firefox, 7TV, FrankerFaceZ, mode théâtre.
