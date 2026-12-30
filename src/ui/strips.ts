@@ -1,5 +1,5 @@
-const ATTRIBUTE = 'data-threadline';
-const PROPERTY = '--threadline-color';
+const ATTRIBUTE = 'data-threadmix';
+const PROPERTY = '--threadmix-color';
 
 export function installStripStyle(): void {
   const style = document.createElement('style');

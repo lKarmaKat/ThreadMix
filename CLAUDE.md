@@ -1,6 +1,6 @@
-# Twitch Threadline
+# ThreadMix
 
-Extension navigateur pour suivre les conversations d'un chat Twitch. Nom provisoire.
+Extension navigateur pour suivre les conversations d'un chat Twitch.
 Échanger en français, de façon directe et concise.
 
 Statuts utilisés ci-dessous : **[validé]** demandé ou approuvé par l'utilisateur, **[proposé]** suggestion non confirmée, **[à vérifier]** hypothèse technique.

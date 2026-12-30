@@ -7,7 +7,7 @@ test('le compteur ouvre une conversation, puis revient au direct', async ({ page
   await expect(page.getByText('2 conversations')).toBeVisible();
 
   await page.getByRole('button', { name: /Conversation :/ }).first().click();
-  const panel = page.locator('[data-threadline-ui="conversation"]');
+  const panel = page.locator('[data-threadmix-ui="conversation"]');
   await expect(panel.locator('article')).toHaveCount(2);
 
   await page.getByRole('button', { name: 'Retour au direct' }).click();
@@ -17,9 +17,9 @@ test('le compteur ouvre une conversation, puis revient au direct', async ({ page
 test('un clic sur un message coloré ouvre sa conversation', async ({ page, add }) => {
   await add('a');
   await add('b', 'a');
-  const panel = page.locator('[data-threadline-ui="conversation"]');
+  const panel = page.locator('[data-threadmix-ui="conversation"]');
 
-  await expect(page.locator('#b[data-threadline]')).toBeVisible();
+  await expect(page.locator('#b[data-threadmix]')).toBeVisible();
   await page.locator('#b').click();
   await expect(panel).toContainText('texte a');
   await expect(panel).toContainText('En réponse à @auteur_a');
@@ -28,7 +28,7 @@ test('un clic sur un message coloré ouvre sa conversation', async ({ page, add 
 test('un message atténué par BetterTTV le reste dans la conversation', async ({ page, add }) => {
   await add('a');
   await add('b', 'a');
-  await page.locator('#b[data-threadline]').click();
+  await page.locator('#b[data-threadmix]').click();
 
   await page.evaluate(() => document.getElementById('a')!.classList.add('bttv-chat-line-deleted'));
   await expect(page.locator('article.dimmed')).toContainText('texte a', { timeout: 6000 });
@@ -37,10 +37,10 @@ test('un message atténué par BetterTTV le reste dans la conversation', async (
 test('une mention tapée à la main rejoint la conversation', async ({ page, add }) => {
   await add('a');
   await add('b', 'a');
-  await expect(page.locator('#b[data-threadline]')).toBeVisible();
+  await expect(page.locator('#b[data-threadmix]')).toBeVisible();
   await page.evaluate(() => (window as any).addLine('m', undefined, undefined, '@auteur_a moi perso'));
 
-  await page.locator('#m[data-threadline]').click();
+  await page.locator('#m[data-threadmix]').click();
   await expect(page.locator('article')).toHaveCount(3);
   await expect(page.locator('article').last()).toContainText('Mention de @auteur_a');
 });
@@ -49,7 +49,7 @@ test('le bouton ouvre le graphe, et une ligne ouvre sa conversation', async ({ p
   await add('a');
   await add('b', 'a');
   await add('d', 'c');
-  const graph = page.locator('[data-threadline-ui="graph"]');
+  const graph = page.locator('[data-threadmix-ui="graph"]');
   await expect(graph.locator('svg')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Graphe' }).click();

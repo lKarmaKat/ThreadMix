@@ -22,7 +22,7 @@ interface Actions {
 export function createChatUi(actions: Actions) {
   const host = (name: string) => {
     const element = document.createElement('div');
-    element.dataset.threadlineUi = name;
+    element.dataset.threadmixUi = name;
     return element;
   };
   const bar = host('counter');
@@ -56,7 +56,7 @@ export function createChatUi(actions: Actions) {
       // Le volet reste affiché à largeur nulle quand il est fermé, pour pouvoir s'animer.
       graph.style.cssText = beside
         ? `position: absolute; inset: 0 auto 0 0; overflow: hidden; width: ${width}px;
-           --threadline-graph-width: ${contentWidth}px;
+           --threadmix-graph-width: ${contentWidth}px;
            visibility: ${width ? 'visible' : 'hidden'};
            transition: width ${timing}, visibility ${timing};`
         : 'position: absolute; inset: 0; z-index: 5;';

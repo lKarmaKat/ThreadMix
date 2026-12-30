@@ -9,7 +9,7 @@ const capture = process.argv[process.argv.indexOf('--capture') + 1];
 const headless = process.argv.includes('--capture');
 
 const page_html = `<!doctype html><html lang="fr" class="tw-root--theme-dark"><head><meta charset="utf-8">
-<title>Démo Threadline</title><style>
+<title>Démo ThreadMix</title><style>
   :root { --color-background-base: #18181b; --color-text-base: #efeff1; --color-text-alt-2: #adadb8; --color-border-base: #35353b; }
   body { margin: 0; display: flex; height: 100vh; overflow: hidden; background: #0e0e10; color: #efeff1; font: 13px/1.5 system-ui, sans-serif; }
   main { flex: 1; min-width: 0; }

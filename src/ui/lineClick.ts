@@ -6,7 +6,7 @@ const INTERACTIVE =
 export function onColoredLineClick(open: (line: HTMLElement) => void): void {
   document.addEventListener('click', (event) => {
     const target = event.target as Element;
-    const line = target.closest<HTMLElement>('[data-threadline]');
+    const line = target.closest<HTMLElement>('[data-threadmix]');
     if (!line || target.closest(INTERACTIVE) || window.getSelection()?.toString()) return;
     open(line);
   });

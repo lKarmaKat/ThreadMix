@@ -1,13 +1,16 @@
 {
-  "name": "twitch-threadline",
+  "name": "threadmix",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "wxt prepare",
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
     "check": "wxt prepare && tsc --noEmit",
     "test": "vitest run",
     "demo": "wxt build && node scripts/demo.mjs",

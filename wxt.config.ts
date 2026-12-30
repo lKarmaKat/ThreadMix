@@ -5,12 +5,12 @@ export default defineConfig({
   // MV3 partout : `world: 'MAIN'` n'existe pas en MV2, le format par défaut de WXT pour Firefox.
   manifestVersion: 3,
   manifest: ({ browser }) => ({
-    name: 'Twitch Threadline',
-    description: "Suivre les conversations d'un chat Twitch.",
+    name: 'ThreadMix',
+    description: 'Conversations for Twitch chat.',
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {
-          id: 'twitch-threadline@local',
+          id: 'threadmix@lkarmakat.github.io',
           strict_min_version: '128.0',
           data_collection_permissions: { required: ['none'] },
         },

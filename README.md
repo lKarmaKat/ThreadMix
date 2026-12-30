@@ -1,8 +1,6 @@
-# Twitch Threadline
+# ThreadMix
 
 Extension Chrome et Firefox pour suivre les conversations (fils de réponses) d'un chat Twitch, hors plein écran.
-
-> Nom provisoire.
 
 ## Ce qu'elle fera
 
@@ -14,6 +12,11 @@ Extension Chrome et Firefox pour suivre les conversations (fils de réponses) d'
 ## État
 
 Codés : les traits de couleur, le compteur, la vue d'une conversation et le volet graphe.
+
+## Publication
+
+- **Tests** : lancés à chaque push sur `master` et sur chaque pull request.
+- **Release** : à la main, onglet Actions, « Release », en choisissant `patch`, `minor` ou `major`. Les archives Chrome et Firefox sont jointes à la release GitHub.
 
 ## Développement
 

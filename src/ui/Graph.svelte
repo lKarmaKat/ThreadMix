@@ -97,7 +97,7 @@
     flex-direction: column;
     height: 100%;
     /* Largeur fixe : le volet se découvre au lieu de se comprimer. */
-    width: var(--threadline-graph-width, 100%);
+    width: var(--threadmix-graph-width, 100%);
     background: var(--color-background-base, #18181b);
     border-right: 1px solid var(--color-border-base, rgba(128, 128, 128, 0.3));
   }
