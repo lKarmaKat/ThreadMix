@@ -13,6 +13,11 @@ Extension Chrome et Firefox pour suivre les conversations (fils de réponses) d'
 
 Codés : les traits de couleur, le compteur, la vue d'une conversation et le volet graphe.
 
+## Aide et soutien
+
+- Un problème : [ouvrir une issue](https://github.com/lKarmaKat/ThreadMix/issues).
+- Soutenir le projet : [Ko-fi](https://ko-fi.com/karmakat__).
+
 ## Publication
 
 - **Tests** : lancés à chaque push sur `master` et sur chaque pull request.
@@ -28,6 +33,8 @@ Codés : les traits de couleur, le compteur, la vue d'une conversation et le vol
 | `npm run check` | Vérifie les types |
 | `npm test` | Tests unitaires |
 | `npm run demo` | Ouvre une fausse page Twitch avec des conversations entrelacées |
+| `npm run demo:en` | La même en anglais |
+| `npm run screenshots` | Captures 1280×800 en anglais dans `store/screenshots` |
 | `npm run test:e2e` | Tests de bout en bout (`npx playwright install chromium` au préalable) |
 
 Essayer dans le navigateur :

@@ -1,6 +1,6 @@
 /** Durée du déploiement du volet. */
 export const ANIMATION_MS = 250;
-const MIN_GRAPH_WIDTH = 120;
+const MIN_GRAPH_WIDTH = 150;
 const MAX_GRAPH_WIDTH = 240;
 /** En dessous, la vidéo serait trop petite : le graphe remplace la liste des messages. */
 const MIN_VIDEO_WIDTH = 640;

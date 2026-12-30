@@ -6,7 +6,8 @@ export default defineConfig({
   manifestVersion: 3,
   manifest: ({ browser }) => ({
     name: 'ThreadMix',
-    description: 'Conversations for Twitch chat.',
+    default_locale: 'en',
+    description: '__MSG_extDescription__',
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {

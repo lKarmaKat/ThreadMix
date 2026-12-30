@@ -9,9 +9,11 @@ type Add = (id: string, parentId?: string, rootId?: string) => Promise<void>;
 
 /** Une fausse page Twitch avec l'extension chargée. */
 export const test = base.extend<{ page: Page; add: Add }>({
-  page: async ({}, use) => {
+  locale: 'fr-FR',
+  page: async ({ locale }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
+      locale,
       args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
     });
     await context.route('https://www.twitch.tv/**', (route) =>

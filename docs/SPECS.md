@@ -16,6 +16,15 @@ Complète `CLAUDE.md`. Statuts : **[validé]**, **[proposé]** (à confirmer), *
 - La vue d'une conversation l'indique « Mention de @… », pour la distinguer d'une réponse. [proposé]
 - Une réponse Twitch faite à une mention reste dans la même conversation. [proposé]
 
+## Popup et aide [validé]
+
+- Un clic sur l'icône de l'extension ouvre un popup : « ? » (page d'aide dans un nouvel onglet), « Signaler un problème » (GitHub Issues) et le Ko-fi.
+- La page d'aide explique le fonctionnement et comment ouvrir un problème.
+
+## Langue
+
+- L'interface suit la langue du navigateur : français s'il est en français, anglais sinon. [validé]
+
 ## Compteur
 
 - En haut du chat : des points et le nombre de conversations actives, rien d'autre. Pas de cartes. [validé]
@@ -30,8 +39,8 @@ Complète `CLAUDE.md`. Statuts : **[validé]**, **[proposé]** (à confirmer), *
 
 - Ouvert et fermé par un bouton, fermé par défaut. [validé]
 - Ne recouvre pas la vidéo : la colonne du chat s'élargit, la vidéo rétrécit. La fermeture rétablit la largeur d'origine. [validé]
-- La largeur suit le nombre de colonnes du graphe, de 120 à 240 px. Elle ne diminue pas tant que le volet est ouvert. [proposé]
-- Un bandeau « Close graph ✕ » en haut du volet le ferme. [validé]
+- La largeur suit le nombre de colonnes du graphe, de 150 à 240 px. Elle ne diminue pas tant que le volet est ouvert. [proposé]
+- Un bandeau « Fermer le graphe ✕ » (« Close graph ✕ » en anglais) en haut du volet le ferme. [validé]
 - Le volet se déploie sans déplacer ni comprimer les messages. [validé]
 - Fonctionne avec le chat à droite (Twitch) comme à gauche (BetterTTV). La position est détectée à l'écran : si le centre de la colonne du chat dépasse la moitié de la largeur de la fenêtre, le chat est à droite, sinon à gauche. Elle est revérifiée au redimensionnement et à la réouverture du chat. [validé]
 - Fenêtre trop étroite pour garder une vidéo d'au moins 640 px : le graphe remplace temporairement la liste des messages. [proposé]

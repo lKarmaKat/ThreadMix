@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import type { ChatMessage } from '../core/types';
+  import { strings } from './strings';
   import { view } from './view.svelte';
 
   let { close }: { close: () => void } = $props();
@@ -44,26 +45,26 @@
 {#if view.open}
   <section class="panel" style:--color={view.open.color}>
     <header>
-      <button type="button" onclick={close}>← Retour au direct</button>
+      <button type="button" onclick={close}>{strings().back}</button>
       <span>{view.open.messages.length} messages</span>
     </header>
     <div class="messages" bind:this={scroller} {onscroll}>
       {#each view.open.messages as message (message.id)}
         <article class={{ dimmed: message.visibility === 'dimmed' }}>
           {#if parentOf(message)}
-            <div class="context">En réponse à @{parentOf(message)}</div>
+            <div class="context">{strings().replyingTo(parentOf(message)!)}</div>
           {:else if message.mention}
-            <div class="context">Mention de @{message.mention.parentAuthor}</div>
+            <div class="context">{strings().mentionOf(message.mention.parentAuthor)}</div>
           {/if}
           {#if !message.unseen}<span class="time">{time(message)}</span>{/if}
           <strong style:color={message.authorColor}>{message.author}</strong>:
           {#if message.visibility === 'hidden'}
-            <em>Message supprimé</em>
+            <em>{strings().deleted}</em>
           {:else if message.text === null}
-            <em>Message antérieur</em>
+            <em>{strings().earlier}</em>
           {:else}
             {body(message)}
-            {#if message.visibility === 'dimmed'}<em>(supprimé)</em>{/if}
+            {#if message.visibility === 'dimmed'}<em>{strings().deletedSuffix}</em>{/if}
           {/if}
         </article>
       {/each}

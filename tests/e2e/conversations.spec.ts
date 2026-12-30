@@ -59,7 +59,7 @@ test('le bouton ouvre le graphe, et une ligne ouvre sa conversation', async ({ p
   await graph.locator('g[data-conversation="a"] circle').first().click();
   await expect(page.locator('article')).toHaveCount(2);
 
-  await page.getByRole('button', { name: 'Close graph' }).click();
+  await page.getByRole('button', { name: 'Fermer le graphe' }).click();
   await expect(graph).toBeHidden();
 });
 
@@ -83,4 +83,29 @@ test('un second clic sur la même conversation la désélectionne', async ({ pag
   await expect(page.locator('article')).toHaveCount(2);
   await dot.click();
   await expect(page.locator('article')).toHaveCount(0);
+});
+
+test.describe('navigateur dans une autre langue', () => {
+  test.use({ locale: 'de-DE' });
+
+  test("l'interface est en anglais", async ({ page, add }) => {
+    await add('a');
+    await add('b', 'a');
+    await page.getByRole('button', { name: 'Graph', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Close graph' })).toBeVisible();
+    await page.locator('#b').click();
+    await expect(page.getByRole('button', { name: '← Back to live chat' })).toBeVisible();
+    await expect(page.locator('article').last()).toContainText('Replying to @auteur_a');
+  });
+});
+
+test('un sondage épinglé ne cache ni le compteur ni le bandeau du graphe', async ({ page, add }) => {
+  await add('a');
+  await add('b', 'a');
+  await page.getByRole('button', { name: 'Graphe' }).click();
+  await page.evaluate(() => (window as any).pin());
+
+  // Un clic Playwright échoue si un autre élément recouvre la cible.
+  await page.getByRole('button', { name: /Conversation :/ }).click({ timeout: 8000 });
+  await page.getByRole('button', { name: 'Fermer le graphe' }).click({ timeout: 8000 });
 });

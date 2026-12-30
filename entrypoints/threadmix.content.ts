@@ -4,6 +4,7 @@ import { channelFromPath } from '../src/twitch/channel';
 import { LINE_SELECTOR, readMessage } from '../src/twitch/reactSource';
 import { createChatUi } from '../src/ui/chatUi';
 import { onColoredLineClick } from '../src/ui/lineClick';
+import { strings } from '../src/ui/strings';
 import { installStripStyle, setStrip } from '../src/ui/strips';
 import { view } from '../src/ui/view.svelte';
 
@@ -28,7 +29,7 @@ export default defineContentScript({
       view.dots = active.slice(0, MAX_DOTS).map(({ id, color, count, participants }) => ({
         id,
         color,
-        label: `Conversation : ${count} messages, ${participants} personnes`,
+        label: strings().dot(count, participants),
       }));
       // Calculé aussi volet fermé tant qu'il n'y a rien à compter, pour garder le bouton.
       view.graph = view.graphOpen || active.length === 0 ? layoutGraph(store.graph()) : null;

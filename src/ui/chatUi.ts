@@ -15,6 +15,22 @@ interface Actions {
 }
 
 /**
+ * Twitch pose les messages épinglés et les sondages par-dessus le haut du chat, à une hauteur
+ * qui ignore le compteur et le graphe : les décaler pour qu'ils ne les cachent pas.
+ */
+function makeRoomForHighlights(room: HTMLElement, barHeight: number, graphWidth: number): void {
+  let overlay: HTMLElement | null = null;
+  let element = room.querySelector<HTMLElement>('[class*="community-highlight"]');
+  for (; element && element !== room; element = element.parentElement) {
+    if (getComputedStyle(element).position === 'absolute') overlay = element;
+  }
+  if (!overlay) return;
+  overlay.style.marginTop = `${barHeight}px`;
+  overlay.style.left = graphWidth ? `${graphWidth}px` : '';
+  overlay.style.width = graphWidth ? `calc(100% - ${graphWidth}px)` : '';
+}
+
+/**
  * Greffe le compteur au-dessus de la liste des messages, la conversation par-dessus et le graphe
  * à sa gauche. Les messages de Twitch ne sont pas modifiés.
  * `attach` est à rappeler : Twitch peut recréer le chat.
@@ -63,6 +79,7 @@ export function createChatUi(actions: Actions) {
       const padding = beside ? `${width}px` : '0px';
       room.style.transition = `padding-left ${timing}`;
       if (room.style.paddingLeft !== padding) room.style.paddingLeft = padding;
+      makeRoomForHighlights(room, bar.offsetHeight, beside ? width : 0);
     },
   };
 }

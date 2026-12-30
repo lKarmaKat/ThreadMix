@@ -1,0 +1,9 @@
+:root { color-scheme: dark; }
+body { margin: 0; background: #18181b; color: #efeff1; font: 14px/1.6 system-ui, sans-serif; }
+a { color: #a970ff; }
+.button {
+  display: flex; justify-content: center; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: 10px; background: #2b2b30;
+  color: #a970ff; font-weight: 600; text-decoration: none;
+}
+.button:hover { background: #35353b; }

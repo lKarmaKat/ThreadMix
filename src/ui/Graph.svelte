@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import type { GraphChain, GraphLayout } from '../core/graphLayout';
+  import { strings } from './strings';
   import { view } from './view.svelte';
 
   let { select, close }: { select: (id: string) => void; close: () => void } = $props();
@@ -32,8 +33,9 @@
     return `M${startX} ${startY}C${startX} ${startY + ROW * 0.7} ${column} ${startY + ROW * 0.3} ${column} ${startY + ROW}V${last}`;
   };
 
+  // Sur 24 h : « 03:48 PM » déborderait sur les lignes du graphe.
   const time = (timestamp: number) =>
-    new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
   const onkeydown = (event: KeyboardEvent, id: string) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -54,10 +56,10 @@
 
 {#if layout}
 <div class="panel">
-  <button type="button" class="close" onclick={close}>Close graph <span aria-hidden="true">✕</span></button>
+  <button type="button" class="close" onclick={close}>{strings().closeGraph} <span aria-hidden="true">✕</span></button>
   <div class="graph" bind:this={scroller} bind:clientWidth={width} {onscroll}>
     {#if layout.rows === 0}
-      <p>Aucune conversation</p>
+      <p>{strings().noConversation}</p>
     {:else}
       <svg {width} height={y(layout.rows)}>
         {#each layout.times as mark (mark.row)}
@@ -67,7 +69,7 @@
           <g
             role="button"
             tabindex="0"
-            aria-label="Ouvrir la conversation"
+            aria-label={strings().openConversation}
             class={{ other: view.open && view.open.id !== conversation.id }}
             style:--color={conversation.color}
             data-conversation={conversation.id}
@@ -136,6 +138,11 @@
   }
   g {
     cursor: pointer;
+    /* Le contour du navigateur encadrerait toute la conversation d'un carré blanc. */
+    outline: none;
+  }
+  g:focus-visible .line {
+    stroke-width: 4;
   }
   .line {
     fill: none;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { strings } from './strings';
   import { view } from './view.svelte';
 
   let { select, toggleGraph }: { select: (id: string) => void; toggleGraph: () => void } = $props();
@@ -17,7 +18,7 @@
       ></button>
     {/each}
     <span class="total">{view.total} conversation{view.total > 1 ? 's' : ''}</span>
-    <button type="button" class="toggle" aria-pressed={view.graphOpen} onclick={toggleGraph}>Graphe</button>
+    <button type="button" class="toggle" aria-pressed={view.graphOpen} onclick={toggleGraph}>{strings().graph}</button>
   </div>
 {/if}
 

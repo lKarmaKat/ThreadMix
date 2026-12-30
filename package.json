@@ -14,6 +14,8 @@
     "check": "wxt prepare && tsc --noEmit",
     "test": "vitest run",
     "demo": "wxt build && node scripts/demo.mjs",
+    "demo:en": "wxt build && node scripts/demo.mjs --en",
+    "screenshots": "wxt build && node scripts/demo.mjs --en --screenshots store/screenshots",
     "test:e2e": "wxt build && playwright test"
   },
   "devDependencies": {

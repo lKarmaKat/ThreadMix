@@ -6,6 +6,13 @@
   <div class="chat-list--default" style="position: relative; height: 400px"><div id="chat"></div></div>
 </div>
 <script>
+  // Imite un sondage épinglé : un calque posé par-dessus le haut du chat.
+  window.pin = () => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position: absolute; top: 0; left: 0; width: 100%; z-index: 10';
+    overlay.innerHTML = '<div class="community-highlight-stack__card" style="height: 60px; background: #333">Sondage</div>';
+    document.querySelector('.chat-room__content').prepend(overlay);
+  };
   // Imite ce que l'extension lit : une ligne dont la « fibre » React porte le message.
   window.addLine = (id, parentId, rootId, text) => {
     const line = document.createElement('div');
