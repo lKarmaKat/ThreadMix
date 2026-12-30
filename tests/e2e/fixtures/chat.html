@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>Faux chat</title></head>
+<head><meta charset="utf-8"><title>Faux chat</title>
+<!-- Twitch impose la largeur du calque épinglé par un `!important`. -->
+<style>.pinned-overlay { position: absolute !important; width: 100% !important; }</style></head>
 <body>
 <div class="chat-room__content" style="position: relative">
   <div class="chat-list--default" style="position: relative; height: 400px"><div id="chat"></div></div>
@@ -9,7 +11,8 @@
   // Imite un sondage épinglé : un calque posé par-dessus le haut du chat.
   window.pin = () => {
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position: absolute; top: 0; left: 0; width: 100%; z-index: 10';
+    overlay.className = 'pinned-overlay';
+    overlay.style.cssText = 'top: 0; left: 0; z-index: 10';
     overlay.innerHTML = '<div class="community-highlight-stack__card" style="height: 60px; background: #333">Sondage</div>';
     document.querySelector('.chat-room__content').prepend(overlay);
   };

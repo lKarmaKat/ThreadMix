@@ -105,6 +105,16 @@ test('un sondage épinglé ne cache ni le compteur ni le bandeau du graphe', asy
   await page.getByRole('button', { name: 'Graphe' }).click();
   await page.evaluate(() => (window as any).pin());
 
+  // Décalé à droite du graphe, le calque ne doit pas pour autant déborder du chat.
+  const overflow = () =>
+    page.evaluate(() => {
+      const right = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().right;
+      return right('.pinned-overlay') - right('.chat-room__content');
+    });
+  // Attendre que l'extension ait décalé le calque avant de mesurer.
+  await expect.poll(() => page.locator('.pinned-overlay').evaluate((e: HTMLElement) => e.offsetLeft)).toBeGreaterThan(0);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
   // Un clic Playwright échoue si un autre élément recouvre la cible.
   await page.getByRole('button', { name: /Conversation :/ }).click({ timeout: 8000 });
   await page.getByRole('button', { name: 'Fermer le graphe' }).click({ timeout: 8000 });

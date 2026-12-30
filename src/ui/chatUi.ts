@@ -27,7 +27,9 @@ function makeRoomForHighlights(room: HTMLElement, barHeight: number, graphWidth:
   if (!overlay) return;
   overlay.style.marginTop = `${barHeight}px`;
   overlay.style.left = graphWidth ? `${graphWidth}px` : '';
-  overlay.style.width = graphWidth ? `calc(100% - ${graphWidth}px)` : '';
+  // Twitch impose `width: 100% !important` : sans priorité, le calque déborderait sur la vidéo.
+  if (graphWidth) overlay.style.setProperty('width', `calc(100% - ${graphWidth}px)`, 'important');
+  else overlay.style.removeProperty('width');
 }
 
 /**
