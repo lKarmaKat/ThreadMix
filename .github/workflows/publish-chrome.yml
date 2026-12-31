@@ -1,0 +1,95 @@
+name: Publish Chrome
+
+# Déclenchement manuel depuis l'onglet Actions : prend le zip Chrome de la
+# dernière release GitHub et l'envoie sur le Chrome Web Store (API v2).
+#
+# La fiche doit déjà exister : l'API ne sait pas créer une extension, le tout
+# premier zip se dépose à la main dans le tableau de bord développeur.
+on:
+  workflow_dispatch:
+    inputs:
+      skip_version_check:
+        description: 'Envoyer même si cette version est déjà sur le store'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-chrome
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  chrome:
+    name: Chrome Web Store
+    runs-on: ubuntu-latest
+    env:
+      CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+      PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+      EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=0
+          for name in CLIENT_ID CLIENT_SECRET REFRESH_TOKEN PUBLISHER_ID EXTENSION_ID; do
+            [ -n "${!name}" ] || { echo "::error::Secret CWS_$name manquant"; missing=1; }
+          done
+          exit $missing
+
+      # Sans tag, `gh release download` prend la dernière release.
+      - name: Download release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'threadmix-*-chrome.zip' \
+            --output extension.zip
+
+      - name: Check store version
+        id: check
+        if: inputs.skip_version_check != true
+        run: |
+          # La version vient du zip envoyé, pas du code de la branche.
+          version=$(unzip -p extension.zip manifest.json | jq -r .version)
+
+          response=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            --data-urlencode client_id="$CLIENT_ID" \
+            --data-urlencode client_secret="$CLIENT_SECRET" \
+            --data-urlencode refresh_token="$REFRESH_TOKEN" \
+            -d grant_type=refresh_token) || { echo "$response"; exit 1; }
+          token=$(jq -r .access_token <<<"$response")
+          echo "::add-mask::$token"
+
+          status=$(curl -sS --fail-with-body -H "Authorization: Bearer $token" \
+            "https://chromewebstore.googleapis.com/v2/publishers/$PUBLISHER_ID/items/$EXTENSION_ID:fetchStatus") \
+            || { echo "$status"; exit 1; }
+
+          # Déjà présente : publiée, ou soumise et en attente de validation.
+          if jq -e --arg v "$version" \
+            '[.publishedItemRevisionStatus, .submittedItemRevisionStatus
+              | .distributionChannels[]?.crxVersion] | index($v) != null' <<<"$status" >/dev/null; then
+            echo "::notice::La version $version est déjà sur le store, rien à envoyer."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.check.outputs.skip != 'true'
+        with:
+          node-version: 24
+
+      # Version figée : cet outil reçoit les identifiants du compte.
+      - name: Upload
+        if: steps.check.outputs.skip != 'true'
+        run: npx --yes chrome-webstore-upload-cli@4.0.2 upload --source extension.zip
+
+      - name: Publish
+        if: steps.check.outputs.skip != 'true'
+        run: npx --yes chrome-webstore-upload-cli@4.0.2 publish

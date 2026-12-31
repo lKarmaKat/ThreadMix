@@ -22,6 +22,9 @@ Codés : les traits de couleur, le compteur, la vue d'une conversation et le vol
 
 - **Tests** : lancés à chaque push sur `master` et sur chaque pull request.
 - **Release** : à la main, onglet Actions, « Release », en choisissant `patch`, `minor` ou `major`. Les archives Chrome et Firefox sont jointes à la release GitHub.
+- **Chrome Web Store** : à la main aussi, onglet Actions, « Publish Chrome ». Envoie et soumet le zip Chrome de la dernière release.
+  - Première fois : créer la fiche et déposer le premier zip à la main dans le [tableau de bord développeur](https://chrome.google.com/webstore/devconsole).
+  - Secrets du dépôt : `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN` ([guide](https://github.com/fregante/chrome-webstore-upload-keys)), `CWS_PUBLISHER_ID` (tableau de bord, paramètres de l'éditeur), `CWS_EXTENSION_ID` (ID de la fiche).
 
 ## Développement
 
