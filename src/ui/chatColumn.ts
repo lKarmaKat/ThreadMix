@@ -1,6 +1,6 @@
 /** Durée du déploiement du volet. */
 export const ANIMATION_MS = 250;
-const MIN_GRAPH_WIDTH = 150;
+const MIN_GRAPH_WIDTH = 72;
 const MAX_GRAPH_WIDTH = 240;
 /** En dessous, la vidéo serait trop petite : le graphe remplace la liste des messages. */
 const MIN_VIDEO_WIDTH = 640;
@@ -9,7 +9,8 @@ const COLUMN = '.channel-root__right-column--expanded';
 
 /** Le volet prend la place que demandent ses colonnes, pas plus. */
 export function graphWidthFor(lanes: number): number {
-  const needed = 40 + 6 + Math.max(0, lanes - 1) * 16 + 14;
+  // 40 pour les heures, puis 16 par colonne.
+  const needed = 40 + lanes * 16;
   return Math.min(MAX_GRAPH_WIDTH, Math.max(MIN_GRAPH_WIDTH, needed));
 }
 

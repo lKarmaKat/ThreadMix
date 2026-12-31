@@ -13,8 +13,8 @@ it('réserve la place par une marge seulement si la colonne est posée par-dessu
 });
 
 it('donne au graphe la largeur que demandent ses colonnes', () => {
-  expect(graphWidthFor(0)).toBe(150);
-  expect(graphWidthFor(1)).toBe(150);
-  expect(graphWidthFor(8)).toBe(172);
+  expect(graphWidthFor(0)).toBe(72);
+  expect(graphWidthFor(1)).toBe(72);
+  expect(graphWidthFor(8)).toBe(168);
   expect(graphWidthFor(30)).toBe(240);
 });

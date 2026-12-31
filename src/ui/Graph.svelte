@@ -19,7 +19,7 @@
   const layout = $derived<GraphLayout | null>(view.graph);
   // Resserrer les colonnes plutôt que de déborder.
   const lane = $derived(
-    layout ? Math.min(LANE, Math.max(6, (width - LABEL - 12) / Math.max(1, layout.lanes))) : LANE,
+    layout ? Math.min(LANE, Math.max(6, (width - LABEL - 16) / Math.max(1, layout.lanes - 1))) : LANE,
   );
   const x = (index: number) => LABEL + 6 + index * lane;
   const y = (row: number) => TOP + row * ROW;
@@ -56,7 +56,7 @@
 
 {#if layout}
 <div class="panel">
-  <button type="button" class="close" onclick={close}>{strings().closeGraph} <span aria-hidden="true">✕</span></button>
+  <button type="button" class="close" aria-label={strings().closeGraph} title={strings().closeGraph} onclick={close}>✕</button>
   <div class="graph" bind:this={scroller} bind:clientWidth={width} {onscroll}>
     {#if layout.rows === 0}
       <p>{strings().noConversation}</p>
@@ -106,7 +106,7 @@
   .close {
     flex: none;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     padding: 6px 10px;
     border: 0;
@@ -115,7 +115,6 @@
     color: var(--color-text-base, inherit);
     font: inherit;
     font-weight: 600;
-    white-space: nowrap;
     cursor: pointer;
   }
   .close:hover {
@@ -124,9 +123,13 @@
   .graph {
     flex: 1;
     overflow: hidden auto;
+    /* La colonne est trop étroite pour une barre de défilement : la molette suffit. */
+    scrollbar-width: none;
   }
   p {
-    padding: 12px;
+    padding: 8px 4px;
+    font-size: 10px;
+    text-align: center;
     color: var(--color-text-alt-2, gray);
   }
   svg {
