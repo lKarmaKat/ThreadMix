@@ -2,13 +2,19 @@ import { ConversationStore } from '../src/core/conversations';
 import { layoutGraph } from '../src/core/graphLayout';
 import { channelFromPath } from '../src/twitch/channel';
 import { LINE_SELECTOR, readMessage } from '../src/twitch/reactSource';
-import { createChatUi } from '../src/ui/chatUi';
+import { createChatUi, HIGHLIGHT_SELECTOR, ROOM_SELECTOR } from '../src/ui/chatUi';
 import { onColoredLineClick } from '../src/ui/lineClick';
 import { strings } from '../src/ui/strings';
 import { installStripStyle, setStrip } from '../src/ui/strips';
 import { view } from '../src/ui/view.svelte';
 
 const MAX_DOTS = 8;
+// Les seuls ajouts à traiter sans attendre.
+const WATCHED_SELECTOR = `${LINE_SELECTOR}, ${HIGHLIGHT_SELECTOR}`;
+
+const isWatched = (node: Node) =>
+  node instanceof Element &&
+  (node.matches(WATCHED_SELECTOR) || node.querySelector(WATCHED_SELECTOR) !== null);
 
 export default defineContentScript({
   matches: ['*://www.twitch.tv/*'],
@@ -60,8 +66,23 @@ export default defineContentScript({
       },
     });
 
+    const observer = new MutationObserver((mutations) => {
+      if (mutations.some((mutation) => [...mutation.addedNodes].some(isWatched))) schedule();
+    });
+    let observed: Element | null = null;
+
+    // Twitch peut recréer le chat : l'observateur resterait alors sur un élément détaché.
+    const watchChat = () => {
+      const room = document.querySelector(ROOM_SELECTOR);
+      if (room === observed) return;
+      observer.disconnect();
+      observed = room;
+      if (room) observer.observe(room, { childList: true, subtree: true });
+    };
+
     const update = () => {
       scheduled = false;
+      watchChat();
       const current = channelFromPath(location.pathname);
       if (current !== channel) {
         channel = current;
@@ -100,8 +121,7 @@ export default defineContentScript({
       openId = id;
       refreshView();
     });
-    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-    // Pour l'extinction, et les suppressions qui ne changent qu'une classe.
+    // Pour ce que l'observateur ne voit pas : extinction, suppressions, chat recréé ou replié.
     setInterval(schedule, 2000);
     // `isTrusted` écarte l'évènement que l'extension émet elle-même en élargissant la colonne.
     window.addEventListener('resize', (event) => {

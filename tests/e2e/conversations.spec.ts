@@ -119,3 +119,33 @@ test('un sondage épinglé ne cache ni le compteur ni le bandeau du graphe', asy
   await page.getByRole('button', { name: /Conversation :/ }).click({ timeout: 8000 });
   await page.getByRole('button', { name: 'Fermer le graphe' }).click({ timeout: 8000 });
 });
+
+// Le délai court distingue la réaction de l'observateur du passage périodique (2 s).
+test('un sondage épinglé est géré sans attendre', async ({ page, add }) => {
+  await add('a');
+  await add('b', 'a');
+  await expect(page.locator('#b[data-threadmix]')).toBeVisible();
+
+  await page.evaluate(() => (window as any).pin());
+  await expect
+    .poll(() => page.locator('.pinned-overlay').evaluate((e: HTMLElement) => e.style.marginTop), {
+      timeout: 500,
+      intervals: [50],
+    })
+    .not.toBe('');
+});
+
+test('un chat recréé est de nouveau observé', async ({ page, add }) => {
+  await add('a');
+  await expect(page.locator('[data-threadmix-ui="counter"]')).toBeAttached();
+  await page.evaluate(() => {
+    const room = document.querySelector('.chat-room__content')!;
+    room.replaceWith(room.cloneNode(true));
+  });
+  // Le rebranchement attend le passage périodique ; le compteur revenu le signale.
+  await page.waitForTimeout(2500);
+
+  await add('c');
+  await add('d', 'c');
+  await expect(page.locator('#d[data-threadmix]')).toBeAttached({ timeout: 500 });
+});

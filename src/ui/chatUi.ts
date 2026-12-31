@@ -5,7 +5,9 @@ import Counter from './Counter.svelte';
 import Graph from './Graph.svelte';
 import { view } from './view.svelte';
 
-const ROOM_SELECTOR = '.chat-room__content';
+export const ROOM_SELECTOR = '.chat-room__content';
+/** Messages épinglés, sondages, prédictions… */
+export const HIGHLIGHT_SELECTOR = '[class*="community-highlight"]';
 const LIST_SELECTOR = `${ROOM_SELECTOR} [class*="chat-list--"]`;
 
 interface Actions {
@@ -20,7 +22,7 @@ interface Actions {
  */
 function makeRoomForHighlights(room: HTMLElement, barHeight: number, graphWidth: number): void {
   let overlay: HTMLElement | null = null;
-  let element = room.querySelector<HTMLElement>('[class*="community-highlight"]');
+  let element = room.querySelector<HTMLElement>(HIGHLIGHT_SELECTOR);
   for (; element && element !== room; element = element.parentElement) {
     if (getComputedStyle(element).position === 'absolute') overlay = element;
   }
