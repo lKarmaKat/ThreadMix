@@ -32,7 +32,7 @@ Hors plein écran, suivre qui répond à qui dans le chat, et donner envie d'ouv
 - Liens : les réponses natives Twitch, plus les `@pseudo` tapés à la main quand la personne citée participe à une conversation en cours. Une mention ne crée pas de conversation.
 - Une conversation commence à la première réponse. Le message d'origine se colore donc après coup.
 - « Intéressante » : nombre de participants, puis activité récente, puis longueur.
-- Au-delà de 6 à 8 couleurs, réattribuer celles des conversations éteintes. Réutiliser aussi les colonnes du graphe.
+- Au-delà de 15 couleurs, réattribuer celles des conversations éteintes. Réutiliser aussi les colonnes du graphe.
 - Le graphe bifurque (plusieurs réponses au même message) mais ne fusionne jamais : une réponse n'a qu'un parent.
 
 ## Contraintes [validé]

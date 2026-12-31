@@ -3,7 +3,9 @@ import type { ChatMessage, Visibility } from './types';
 
 export const COLORS = [
   '#a970ff', '#00c8af', '#ff8a3d', '#ff5c93',
-  '#3aa0ff', '#e6c229', '#7bd33c', '#ff4d4d',
+  '#3aa0ff', '#e6c229', '#7bd33c', '#087088',
+  '#985800', '#a82888', '#2848f8', '#d8b8f8',
+  '#ff4d4d', '#f800f0', '#009000',
 ];
 
 /**
