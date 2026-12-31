@@ -20,6 +20,7 @@ Complète `CLAUDE.md`. Statuts : **[validé]**, **[proposé]** (à confirmer), *
 
 - Un clic sur l'icône de l'extension ouvre un popup : « ? » (page d'aide dans un nouvel onglet), « Signaler un problème » (GitHub Issues) et le Ko-fi.
 - La page d'aide explique le fonctionnement et comment ouvrir un problème.
+- Elle a un sommaire latéral, des schémas et un choix de langue (français ou anglais), initialisé sur celle du navigateur et non conservé. [proposé]
 
 ## Langue
 
