@@ -21,7 +21,13 @@
     const line = document.createElement('div');
     line.className = 'chat-line__message';
     line.id = id;
-    line.textContent = id;
+    // Comme Twitch : l'en-tête d'une réponse est dans la ligne.
+    line.textContent = (parentId ? 'En réponse à @auteur_' + parentId + ' ' : '') + (text ?? 'texte ' + id);
+    const button = document.createElement('button');
+    button.className = 'chat-line__reply-icon';
+    button.textContent = 'Répondre';
+    button.onclick = () => (window.repliedTo = line.id);
+    line.append(button);
     const reply = parentId
       ? { parentMsgId: parentId, threadParentMsgId: rootId, parentDisplayName: 'auteur_' + parentId, parentMessageBody: 'texte ' + parentId }
       : undefined;

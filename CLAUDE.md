@@ -27,7 +27,7 @@ Hors plein écran, suivre qui répond à qui dans le chat, et donner envie d'ouv
 
 ## Règles [validé]
 
-- Lecture seule.
+- Lecture seule : l'extension n'envoie rien. Dans la vue d'une conversation, elle peut déclencher les boutons de Twitch (répondre, fiche d'un pseudo) ; l'utilisateur écrit et envoie lui-même.
 - Dans le graphe, le temps va de haut en bas, comme dans le chat (les maquettes le montrent ainsi).
 - Liens : les réponses natives Twitch, plus les `@pseudo` tapés à la main quand la personne citée participe à une conversation en cours. Une mention ne crée pas de conversation.
 - Une conversation commence à la première réponse. Le message d'origine se colore donc après coup.

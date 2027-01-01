@@ -95,7 +95,7 @@ test.describe('navigateur dans une autre langue', () => {
     await expect(page.getByRole('button', { name: 'Close graph' })).toBeVisible();
     await page.locator('#b').click();
     await expect(page.getByRole('button', { name: '← Back to live chat' })).toBeVisible();
-    await expect(page.locator('article').last()).toContainText('Replying to @auteur_a');
+    await expect(page.locator('article').last()).toContainText('En réponse à @auteur_a');
   });
 });
 
@@ -148,4 +148,43 @@ test('un chat recréé est de nouveau observé', async ({ page, add }) => {
   await add('c');
   await add('d', 'c');
   await expect(page.locator('#d[data-threadmix]')).toBeAttached({ timeout: 500 });
+});
+
+test('la copie permet de répondre tant que le message est dans le chat', async ({ page, add }) => {
+  await add('a');
+  await add('b', 'a');
+  await page.locator('#b[data-threadmix]').click();
+  const panel = page.locator('[data-threadmix-ui="conversation"]');
+
+  await panel.locator('article').first().getByRole('button', { name: 'Répondre' }).click();
+  expect(await page.evaluate(() => (window as any).repliedTo)).toBe('a');
+
+  // Sorti du chat : la copie reste, sans son bouton, et la séparation l'explique.
+  await page.evaluate(() => document.getElementById('a')!.remove());
+  await expect(panel).toContainText('réponse impossible', { timeout: 6000 });
+  await expect(panel.locator('article').first()).toContainText('texte a');
+  await expect(panel.getByRole('button', { name: 'Répondre' })).toHaveCount(1);
+});
+
+test('survoler un point met sa conversation en avant après un court délai', async ({ page, add }) => {
+  await add('a');
+  await add('b', 'a');
+  await add('c');
+  await add('d', 'c');
+  await expect(page.getByText('2 conversations')).toBeVisible();
+
+  const dots = page.getByRole('button', { name: /Conversation :/ });
+  const focused = page.locator('#chat [data-threadmix-focus]');
+  await dots.first().hover();
+  await expect(focused).toHaveCount(2);
+  await expect(page.locator('#a')).toHaveCSS('opacity', /^(1|0\.55)$/);
+
+  const first = await focused.first().getAttribute('id');
+  await dots.last().hover();
+  await expect(focused).toHaveCount(2);
+  await expect(focused.first()).not.toHaveAttribute('id', first!);
+
+  await page.mouse.move(0, 300);
+  await expect(focused).toHaveCount(0);
+  await expect(page.locator('#a')).toHaveCSS('opacity', '1');
 });

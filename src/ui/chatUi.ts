@@ -12,6 +12,7 @@ const LIST_SELECTOR = `${ROOM_SELECTOR} [class*="chat-list--"]`;
 
 interface Actions {
   select: (id: string) => void;
+  hover: (id: string | null) => void;
   close: () => void;
   toggleGraph: () => void;
 }
@@ -48,7 +49,7 @@ export function createChatUi(actions: Actions) {
   const bar = host('counter');
   const panel = host('conversation');
   const graph = host('graph');
-  mount(Counter, { target: bar, props: { select: actions.select, toggleGraph: actions.toggleGraph } });
+  mount(Counter, { target: bar, props: { select: actions.select, hover: actions.hover, toggleGraph: actions.toggleGraph } });
   mount(ConversationView, { target: panel, props: { close: actions.close } });
   mount(Graph, { target: graph, props: { select: actions.select, close: actions.toggleGraph } });
 

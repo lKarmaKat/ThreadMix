@@ -31,10 +31,18 @@ Complète `CLAUDE.md`. Statuts : **[validé]**, **[proposé]** (à confirmer), *
 - En haut du chat : des points et le nombre de conversations actives, rien d'autre. Pas de cartes. [validé]
 - Clic sur un point : la conversation remplace le chat. Un bouton ramène au direct. [validé]
 - 8 points au maximum, les plus intéressantes d'abord (participants, activité récente, longueur). Le nombre compte toutes les conversations. [proposé]
+- Survoler un point plus de 0,2 s met sa conversation en avant dans le chat (barre élargie, fond coloré) et passe les autres en gris, texte atténué. D’un point à l’autre le changement est immédiat, la sortie rétablit tout. Le graphe ne change pas. [validé]
 
 ## Sélection
 
 - Un clic sur un point ou une ligne du graphe sélectionne la conversation ; un second clic sur la même la désélectionne et montre de nouveau tous les messages. [validé]
+
+## Vue d'une conversation
+
+- Elle empile des copies des lignes du chat : badges, emotes et boutons sont ceux de Twitch et de ses extensions. [validé]
+- Un clic dans une copie est transmis à la ligne d'origine : « Répondre » ouvre l'encart de réponse de Twitch. [validé]
+- Un message sorti du chat garde sa copie, atténuée et sans bouton « Répondre ». Une seule séparation, « Sortis du chat : réponse impossible », les distingue. [proposé]
+- Sans copie (message antérieur ou masqué par le chat), le message est affiché en texte simple. [proposé]
 
 ## Volet graphe
 
@@ -98,7 +106,7 @@ Chrome, avec BetterTTV, chat placé à gauche, chaînes `summit1g` et `stableron
 
 **Limites actuelles**
 - Un message supprimé après être sorti du chat reste lisible dans la vue d'une conversation.
-- Dans la vue d'une conversation, les emotes apparaissent sous leur nom.
+- Les clics transmis sont à essayer avec 7TV et FrankerFaceZ.
 - Sans BetterTTV, un `/clear` ne vide pas encore les conversations.
 
 **Non testé**

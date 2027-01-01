@@ -3,9 +3,10 @@ import { layoutGraph } from '../src/core/graphLayout';
 import { channelFromPath } from '../src/twitch/channel';
 import { LINE_SELECTOR, readMessage } from '../src/twitch/reactSource';
 import { createChatUi, HIGHLIGHT_SELECTOR, ROOM_SELECTOR } from '../src/ui/chatUi';
+import { archiveGoneLines, clearLines, hasLine, isLive, rememberLine } from '../src/ui/lineCopies';
 import { onColoredLineClick } from '../src/ui/lineClick';
 import { strings } from '../src/ui/strings';
-import { installStripStyle, setStrip } from '../src/ui/strips';
+import { installStripStyle, setFocus, setHovering, setStrip } from '../src/ui/strips';
 import { view } from '../src/ui/view.svelte';
 
 const MAX_DOTS = 8;
@@ -29,9 +30,21 @@ export default defineContentScript({
     // Messages de la chaîne précédente, parfois encore affichés juste après le changement.
     let stale = new Set<string>();
 
+    const applyHover = () => {
+      const room = document.querySelector(ROOM_SELECTOR);
+      if (room) setHovering(room, view.hovered !== null);
+      for (const line of document.querySelectorAll<HTMLElement>(LINE_SELECTOR)) {
+        if (line.closest('[data-threadmix-ui]')) continue;
+        const message = view.hovered === null ? null : readMessage(line);
+        setFocus(line, !!message && store.conversationOf(message.id) === view.hovered);
+      }
+    };
+
     const refreshView = () => {
       const active = store.active(Date.now());
       view.total = active.length;
+      // Plus de compteur, donc plus de sortie de souris pour mettre fin au survol.
+      if (active.length === 0) view.hovered = null;
       view.dots = active.slice(0, MAX_DOTS).map(({ id, color, count, participants }) => ({
         id,
         color,
@@ -44,12 +57,20 @@ export default defineContentScript({
         return;
       }
       // Une conversation ouverte reste lisible même éteinte.
-      const messages = store.messagesOf(openId).map((message) => ({ ...message }));
+      const messages = store.messagesOf(openId).map((message) => {
+        // Un message masqué par le chat ne revient pas par sa copie.
+        const copy = message.visibility !== 'hidden' && hasLine(message.id);
+        return { ...message, copy, live: copy && isLive(message.id) };
+      });
       const color = store.colorOf(openId) ?? view.open?.color ?? 'gray';
       view.open = { id: openId, color, messages };
     };
 
     const ui = createChatUi({
+      hover: (id) => {
+        view.hovered = id;
+        applyHover();
+      },
       // Recliquer sur la conversation sélectionnée ramène au direct.
       select: (id) => {
         openId = openId === id ? null : id;
@@ -87,6 +108,7 @@ export default defineContentScript({
       if (current !== channel) {
         channel = current;
         store.clear();
+        clearLines();
         openId = null;
         stale = new Set(lastIds);
       }
@@ -97,6 +119,10 @@ export default defineContentScript({
       });
       const messages = lines.flatMap(({ message }) => (message ? [message] : []));
       lastIds = messages.map((message) => message.id);
+      for (const { line, message } of lines) {
+        if (message) rememberLine(message.id, line);
+      }
+      archiveGoneLines();
       // Deux passes : un message d'origine se colore dès que sa première réponse est là.
       store.addAll(messages, Date.now());
       for (const { line, message } of lines) {
@@ -104,6 +130,7 @@ export default defineContentScript({
       }
       ui.attach();
       refreshView();
+      applyHover();
     };
 
     // setTimeout plutôt que requestAnimationFrame, qui s'arrête dans un onglet en arrière-plan.

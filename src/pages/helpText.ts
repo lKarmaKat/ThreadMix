@@ -93,6 +93,7 @@ const fr: HelpText = {
         'Un point par conversation, 8 au maximum. Le nombre, lui, les compte toutes.',
         'Les premiers points sont les conversations avec le plus de participants, puis les plus récentes, puis les plus longues.',
         'Survoler un point indique le nombre de messages et de personnes.',
+        'En restant sur un point, sa conversation ressort dans le chat et le reste passe en gris.',
         'Un clic sur un point affiche sa conversation.',
       ],
     },
@@ -100,7 +101,8 @@ const fr: HelpText = {
       id: 'view',
       title: 'Lire une conversation',
       paragraphs: [
-        'La conversation prend la place du chat, avec pour chaque message « En réponse à @… » ou « Mention de @… ». Les nouveaux messages s’y ajoutent ; remonter arrête le défilement automatique.',
+        'La conversation prend la place du chat : les messages y sont les mêmes, avec leurs badges, et « Mention de @… » quand il s’agit d’une mention. Les nouveaux messages s’y ajoutent ; remonter arrête le défilement automatique.',
+        'Vous pouvez répondre avec le bouton de Twitch. Les messages déjà sortis du chat sont placés au-dessus d’une séparation : on peut les lire, mais plus y répondre.',
         '« Retour au direct » la referme, tout comme un second clic sur son point ou sa ligne.',
       ],
     },
@@ -143,7 +145,6 @@ const fr: HelpText = {
       id: 'limits',
       title: 'Limites',
       items: [
-        'Dans la vue d’une conversation, les emotes apparaissent sous leur nom.',
         'Un message envoyé avant votre arrivée peut s’afficher « Message antérieur ».',
         'Un message supprimé après être sorti du chat peut rester lisible dans sa conversation.',
         'Sans BetterTTV, vider le chat (/clear) n’efface pas encore les conversations.',
@@ -247,6 +248,7 @@ const en: HelpText = {
         'One dot per conversation, 8 at most. The number counts them all.',
         'The first dots are the conversations with the most participants, then the most recent, then the longest.',
         'Hover over a dot to see how many messages and people it has.',
+        'Rest on a dot to make its conversation stand out in chat while the rest turns gray.',
         'Click a dot to read its conversation.',
       ],
     },
@@ -254,7 +256,8 @@ const en: HelpText = {
       id: 'view',
       title: 'Reading a conversation',
       paragraphs: [
-        'The conversation takes the place of the chat, with “Replying to @…” or “Mentioning @…” on each message. New messages are added to it; scrolling up stops the auto-scroll.',
+        'The conversation takes the place of the chat: messages look the same, badges included, with “Mentioning @…” on mentions. New messages are added to it; scrolling up stops the auto-scroll.',
+        'You can reply with Twitch’s button. Messages that already left the chat sit above a divider: you can read them, but no longer reply to them.',
         '“Back to live chat” closes it, and so does a second click on its dot or line.',
       ],
     },
@@ -297,7 +300,6 @@ const en: HelpText = {
       id: 'limits',
       title: 'Limitations',
       items: [
-        'In the conversation view, emotes appear as their names.',
         'A message sent before you arrived may show as “Earlier message”.',
         'A message deleted after it left the chat may still be readable in its conversation.',
         'Without BetterTTV, clearing chat (/clear) does not clear conversations yet.',
